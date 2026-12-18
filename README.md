@@ -6,7 +6,7 @@ A GitHub Action to automatically sync OpenAPI Specification (OAS) files from you
 
 - 🔄 **Auto-sync OAS files** to Brainfish catalog
 - 📝 **YAML to JSON conversion** - automatically converts `.yaml` and `.yml` files to JSON
-- 🔒 **Secure authentication** using Brainfish API tokens
+- 🔒 **Secure authentication** using a dedicated Brainfish OAS Sync token
 - 📁 **Flexible file paths** - works with any OAS file location in your repo
 - 🚀 **Easy integration** with GitHub workflows
 - 📊 **Detailed logging** for debugging and monitoring
@@ -17,8 +17,7 @@ The following inputs are fully declared and documented in the [action.yml](actio
 
 ### Required Inputs
 
-- `brainfish_api_token` [**Required**] - Your Brainfish API token for authentication
-- `catalog_id` [**Required**] - The Brainfish catalog ID where the OAS file should be uploaded
+- `brainfish_oas_sync_api_token` [**Required**] - Your Brainfish OAS Sync API token for authentication
 - `oas_file_path` [**Required**] - Path to your OpenAPI Specification file (supports `.yaml`, `.yml`, `.json`)
 
 ### Optional Inputs
@@ -51,8 +50,7 @@ jobs:
       - name: Sync OAS to Brainfish
         uses: brainfish-ai/brainfish-oas-sync@v1
         with:
-          brainfish_api_token: ${{ secrets.BRAINFISH_API_TOKEN }}
-          catalog_id: ${{ secrets.BRAINFISH_CATALOG_ID }}
+          brainfish_oas_sync_api_token: ${{ secrets.BRAINFISH_OAS_SYNC_API_TOKEN }}
           oas_file_path: 'docs/api.yaml'
 ```
 
@@ -74,8 +72,7 @@ jobs:
       - name: Sync OpenAPI Spec to Brainfish
         uses: brainfish-ai/brainfish-oas-sync@v1
         with:
-          brainfish_api_token: ${{ secrets.BRAINFISH_API_TOKEN }}
-          catalog_id: 'your-catalog-id'
+          brainfish_oas_sync_api_token: ${{ secrets.BRAINFISH_OAS_SYNC_API_TOKEN }}
           oas_file_path: 'openapi.json'
 ```
 
@@ -91,13 +88,10 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        include:
-          - file: 'docs/user-api.yaml'
-            catalog: 'user-api-catalog-id'
-          - file: 'docs/admin-api.yml'
-            catalog: 'admin-api-catalog-id'
-          - file: 'docs/public-api.json'
-            catalog: 'public-api-catalog-id'
+        file:
+          - 'docs/user-api.yaml'
+          - 'docs/admin-api.yml'
+          - 'docs/public-api.json'
     
     steps:
       - name: Checkout repository
@@ -106,33 +100,17 @@ jobs:
       - name: Sync ${{ matrix.file }} to Brainfish
         uses: brainfish-ai/brainfish-oas-sync@v1
         with:
-          brainfish_api_token: ${{ secrets.BRAINFISH_API_TOKEN }}
-          catalog_id: ${{ matrix.catalog }}
+          brainfish_oas_sync_api_token: ${{ secrets.BRAINFISH_OAS_SYNC_API_TOKEN }}
           oas_file_path: ${{ matrix.file }}
 ```
 
 ## Setup Instructions
 
-### 1. Get Your Brainfish API Token
+### 1. Configure the OAS Sync Credential
 
-1. Log in to your Brainfish dashboard
-2. Navigate to API settings
-3. Generate a new API token
-4. Copy the token for use in GitHub secrets
+Set `OAS_SYNC_API_TOKEN` in the Brainfish deployment and add the matching `BRAINFISH_OAS_SYNC_API_TOKEN` GitHub Actions secret. The endpoint selects its catalog from server configuration; the action does not accept or send a catalog ID.
 
-### 2. Find Your Catalog ID
-
-1. In your Brainfish dashboard, go to your desired catalog
-2. Copy the catalog ID from the URL or catalog settings
-
-### 3. Configure GitHub Secrets
-
-Add the following secrets to your GitHub repository:
-
-- `BRAINFISH_API_TOKEN` - Your Brainfish API token
-- `BRAINFISH_CATALOG_ID` - Your catalog ID (optional, can be hardcoded in workflow)
-
-### 4. Add Workflow File
+### 2. Add Workflow File
 
 Create `.github/workflows/sync-oas.yml` with one of the examples above.
 
@@ -150,8 +128,8 @@ The action provides detailed error messages for common issues:
 
 - **File not found**: Check your `oas_file_path` parameter
 - **Invalid YAML/JSON**: Validate your OAS file syntax
-- **Authentication failed**: Verify your `brainfish_api_token`
-- **Catalog not found**: Check your `catalog_id`
+- **Authentication failed**: Verify `BRAINFISH_OAS_SYNC_API_TOKEN` matches the server's configured OAS sync credential
+- **Catalog not found**: Verify the catalog configured for OAS sync exists
 - **Network errors**: Temporary issues with Brainfish API
 
 ## Troubleshooting
@@ -163,8 +141,8 @@ The action provides detailed error messages for common issues:
    - Use relative paths from the repository root
 
 2. **"Authentication failed"**
-   - Check that your API token is valid and not expired
-   - Ensure the token has proper permissions for the catalog
+   - Check that your OAS sync token matches the server configuration
+   - Ensure the server has a valid catalog configured for OAS sync
 
 3. **"Invalid YAML format"**
    - Validate your YAML syntax using a YAML validator
@@ -201,8 +179,7 @@ If you're contributing to this action or need to build it locally:
    echo 'openapi: "3.0.0"' > test-api.yaml
    
    # Set environment variables
-   export INPUT_BRAINFISH_API_TOKEN="your-token"
-   export INPUT_CATALOG_ID="your-catalog-id"
+   export INPUT_BRAINFISH_OAS_SYNC_API_TOKEN="your-oas-sync-token"
    export INPUT_OAS_FILE_PATH="test-api.yaml"
    
    # Run the action
