@@ -86,15 +86,14 @@ const processOASFile = (fileData) => {
  * Uploads the OAS file to Brainfish API
  * @param {Object} fileData - Processed file data
  * @param {string} apiToken - Brainfish API token
- * @param {string} catalogId - Catalog ID for upload
  * @param {string} baseUrl - Base URL for Brainfish API
  * @returns {Promise} - Promise resolving to upload result
  */
-const uploadToBrainfish = (fileData, apiToken, catalogId, baseUrl = 'https://app.brainfi.sh') => {
+const uploadToBrainfish = (fileData, apiToken, baseUrl = 'https://app.brainfi.sh') => {
   return new Promise((resolve, reject) => {
     const { processedContent, processedFileName } = fileData
     
-    core.info(`Uploading ${processedFileName} to Brainfish catalog: ${catalogId}`)
+    core.info(`Uploading ${processedFileName} to Brainfish`)
     
     // Create form data
     const form = new FormData()
@@ -121,7 +120,7 @@ const uploadToBrainfish = (fileData, apiToken, catalogId, baseUrl = 'https://app
       method: 'POST',
       hostname: hostname,
       port: port,
-      path: `/api/catalogs.upload?catalogId=${encodeURIComponent(catalogId)}`,
+      path: '/api/catalogs.uploadOas',
       headers: {
         ...formHeaders,
         'Authorization': `Bearer ${apiToken}`
@@ -170,17 +169,13 @@ const uploadToBrainfish = (fileData, apiToken, catalogId, baseUrl = 'https://app
 const main = async () => {
   try {
     // Get inputs from action
-    const apiToken = core.getInput('brainfish_api_token')
-    const catalogId = core.getInput('catalog_id')
+    const apiToken = core.getInput('brainfish_oas_sync_api_token')
     const oasFilePath = core.getInput('oas_file_path')
     const baseUrl = core.getInput('base_url') || 'https://app.brainfi.sh'
 
     // Validate required inputs
     if (!apiToken) {
-      throw new Error('brainfish_api_token is required')
-    }
-    if (!catalogId) {
-      throw new Error('catalog_id is required')
+      throw new Error('brainfish_oas_sync_api_token is required')
     }
     if (!oasFilePath) {
       throw new Error('oas_file_path is required')
@@ -188,7 +183,6 @@ const main = async () => {
 
     core.info('Starting Brainfish OAS sync process')
     core.info(`Base URL: ${baseUrl}`)
-    core.info(`Catalog ID: ${catalogId}`)
     core.info(`OAS file path: ${oasFilePath}`)
 
     // Step 1: Read the OAS file
@@ -198,13 +192,13 @@ const main = async () => {
     const processedFileData = processOASFile(fileData)
 
     // Step 3: Upload to Brainfish API
-    const uploadResult = await uploadToBrainfish(processedFileData, apiToken, catalogId, baseUrl)
+    const uploadResult = await uploadToBrainfish(processedFileData, apiToken, baseUrl)
 
     // Step 4: Set outputs and complete
     core.setOutput('status', '✅ OAS file successfully synced to Brainfish!')
     core.setOutput('uploaded_file', uploadResult.fileName)
     
-    core.info(`✅ Success! Uploaded ${uploadResult.fileName} to Brainfish catalog ${catalogId}`)
+    core.info(`✅ Success! Uploaded ${uploadResult.fileName} to Brainfish`)
 
   } catch (error) {
     core.error(`❌ Error: ${error.message}`)

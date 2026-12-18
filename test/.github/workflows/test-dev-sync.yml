@@ -33,8 +33,7 @@ jobs:
       - name: Sync JSON OAS to Brainfish Dev
         uses: ./  # Use local action
         with:
-          brainfish_api_token: ${{ secrets.BRAINFISH_DEV_API_TOKEN }}
-          catalog_id: '8a2abadd-1140-4f40-921c-e4a30c6a8238'
+          brainfish_oas_sync_api_token: ${{ secrets.BRAINFISH_OAS_SYNC_API_TOKEN }}
           oas_file_path: 'test/api-spec.json'
           base_url: 'https://app.dev.brainfish.app'
         id: json_sync
@@ -56,8 +55,7 @@ jobs:
       - name: Sync YAML OAS to Brainfish Dev
         uses: ./  # Use local action
         with:
-          brainfish_api_token: ${{ secrets.BRAINFISH_DEV_API_TOKEN }}
-          catalog_id: 'addad784-8e01-4bc3-b37e-b584ea6d24c5'
+          brainfish_oas_sync_api_token: ${{ secrets.BRAINFISH_OAS_SYNC_API_TOKEN }}
           oas_file_path: 'test/api-spec.yaml'
           base_url: 'https://app.dev.brainfish.app'
         id: yaml_sync
@@ -79,8 +77,7 @@ jobs:
         uses: ./
         continue-on-error: true
         with:
-          brainfish_api_token: ${{ secrets.BRAINFISH_DEV_API_TOKEN }}
-          catalog_id: '8a2abadd-1140-4f40-921c-e4a30c6a8238'
+          brainfish_oas_sync_api_token: ${{ secrets.BRAINFISH_OAS_SYNC_API_TOKEN }}
           oas_file_path: 'test/non-existent-file.json'
           base_url: 'https://app.dev.brainfish.app'
         id: error_test
