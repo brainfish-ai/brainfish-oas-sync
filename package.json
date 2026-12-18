@@ -1,6 +1,6 @@
 {
   "name": "brainfish-oas-sync",
-  "version": "0.0.16",
+  "version": "0.0.17",
   "description": "GitHub Action to sync OpenAPI Specification files from your repository to Brainfish API catalog",
   "main": "dist/index.js",
   "scripts": {
